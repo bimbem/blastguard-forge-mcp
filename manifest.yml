@@ -1,0 +1,136 @@
+modules:
+  jira:globalPage:
+    - key: blastguard-command-center
+      resource: main-ui-kit/entry
+      resolver:
+        function: global-page-resolver
+      render: native
+      title: BlastGuard Release Radar
+  jira:issuePanel:
+    - key: blastguard-issue-scorecard
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: issue-panel-resolver
+      render: native
+      title: BlastGuard Release Safety
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: blastguard-mcp-server
+      name: BlastGuard Release MCP
+      tools:
+        - assess-blast-radius
+        - audit-runbook-drift
+        - record-release-gate
+        - list-project-hotspots
+  rovo:skill:
+    - key: blastguard-release-skill
+      source:
+        dir: skills/blastguard-release-safety
+      dependencies:
+        tools:
+          - assess-blast-radius
+          - audit-runbook-drift
+          - record-release-gate
+          - list-project-hotspots
+  action:
+    - key: assess-blast-radius
+      name: Assess Jira Issue Blast Radius
+      function: fn-assess-blast
+      actionVerb: GET
+      description: Computes the 5-factor pre-release blast-radius score (0-100), unresolved dependency blockers, and Confluence runbook drift for a Jira issue.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          description: Exact Jira issue key to evaluate before merging or releasing (for example, KAN-3 or PAY-101).
+        serviceQuery:
+          title: Optional Service Runbook Keyword
+          type: string
+          description: Optional service or component keyword used to match Confluence operational runbooks.
+    - key: audit-runbook-drift
+      name: Audit Confluence Runbook Drift
+      function: fn-audit-runbook
+      actionVerb: GET
+      description: Checks linked or matching Confluence operational runbooks for staleness (>45 days), scope drift, and rollback instructions.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          description: Jira issue key associated with the operational change.
+        serviceQuery:
+          title: Service or Component Query
+          type: string
+          description: Keyword to search Confluence runbook pages (for example, checkout, ledger, oauth).
+    - key: record-release-gate
+      name: Record Release Gate Decision
+      function: fn-record-gate
+      actionVerb: CREATE
+      description: Records an auditable release-gate decision (APPROVED, CONDITIONAL_WAIVER, or HOLD) in Forge Storage and posts a structured Jira comment.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          description: Jira issue key receiving the release-gate decision.
+        decision:
+          title: Release Gate Decision
+          type: string
+          description: Gate outcome — one of APPROVED, CONDITIONAL_WAIVER, or HOLD.
+        rationale:
+          title: Engineering Rationale
+          type: string
+          description: Plain-English explanation of mitigation, rollback readiness, or reason for holding release.
+    - key: list-project-hotspots
+      name: List Project Release Hotspots
+      function: fn-list-hotspots
+      actionVerb: GET
+      description: Scans open issues in a Jira project and ranks the highest blast-radius release hotspots.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          description: Optional Jira project key to filter (for example, KAN or PAY). Leave empty to scan all accessible projects.
+        limit:
+          title: Max Issues
+          type: integer
+          description: Maximum number of issues to evaluate and rank (1 to 20).
+  function:
+    - key: global-page-resolver
+      handler: jira-global-page.handler
+    - key: issue-panel-resolver
+      handler: jira-issue-panel.handler
+    - key: fn-assess-blast
+      handler: actions/mcpActions.assessBlastRadiusAction
+    - key: fn-audit-runbook
+      handler: actions/mcpActions.auditRunbookDriftAction
+    - key: fn-record-gate
+      handler: actions/mcpActions.recordReleaseGateAction
+    - key: fn-list-hotspots
+      handler: actions/mcpActions.listProjectHotspotsAction
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:page:confluence
+    - read:confluence-content.summary
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: blastgrd
+    description: Pre-release Jira blast-radius, dependency blocker, and Confluence runbook-drift MCP gate.
+    keywords:
+      - release-safety
+      - blast-radius
+      - runbook-drift
+      - mcp
+  id: ari:cloud:ecosystem::app/84768748-1466-4873-9fda-daabb0713962

@@ -333,7 +333,7 @@ export async function listProjectHotspotsLive(projectKey = '', limit = 12) {
     // Include recently completed issues if the judge's project currently has 0 open issues
     const fallbackJql = projectKey
       ? `project = "${projectKey}" ORDER BY updated DESC`
-      : `ORDER BY updated DESC`;
+      : `created >= -3650d ORDER BY updated DESC`;
     issues = await searchJiraIssues(fallbackJql, fields, safeLimit);
   }
 

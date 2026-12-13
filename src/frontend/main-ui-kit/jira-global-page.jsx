@@ -22,7 +22,7 @@ import ForgeReconciler, {
   Text,
   Textfield,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, router } from '@forge/bridge';
 
 function verdictAppearance(verdict) {
   if (verdict === 'HOLD RELEASE') return 'removed';
@@ -97,7 +97,18 @@ const GlobalPageApp = () => {
   const hotspotRows = hotspots.map((item) => ({
     key: item.issueKey,
     cells: [
-      { key: 'key', content: <Strong>{item.issueKey}</Strong> },
+      {
+        key: 'key',
+        content: (
+          <Button
+            appearance="link"
+            spacing="none"
+            onClick={() => router.open(`/browse/${item.issueKey}`)}
+          >
+            {item.issueKey}
+          </Button>
+        ),
+      },
       { key: 'summary', content: <Text>{item.summary}</Text> },
       {
         key: 'score',

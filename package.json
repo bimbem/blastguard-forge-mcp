@@ -1,7 +1,6 @@
 {
   "name": "blastguard-forge-mcp",
   "version": "1.0.0",
-  "type": "module",
   "description": "BlastGuard MCP — Jira Pre-Release Blast-Radius, Dependency & Confluence Runbook-Drift Analyzer with Atlassian Rovo MCP Server & Skill",
   "license": "MIT",
   "scripts": {

@@ -28,7 +28,7 @@ import ForgeReconciler, {
   TextArea,
   Textfield,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, NavigationTarget, router } from '@forge/bridge';
 
 function getVerdictAppearance(verdict) {
   if (verdict === 'HOLD RELEASE') return 'removed';
@@ -169,7 +169,21 @@ const IssuePanelApp = () => {
   const dependencyRows = blockerItems.map((dep) => ({
     key: dep.key,
     cells: [
-      { key: 'issue', content: <Strong>{dep.key}</Strong> },
+      {
+        key: 'issue',
+        content: (
+          <Button
+            appearance="default"
+            spacing="compact"
+            iconAfter="shortcut"
+            onClick={() =>
+              router.open({ target: NavigationTarget.Issue, issueKey: dep.key })
+            }
+          >
+            {dep.key}
+          </Button>
+        ),
+      },
       { key: 'rel', content: <Lozenge appearance="removed">{dep.relation}</Lozenge> },
       { key: 'status', content: <Text>{dep.status}</Text> },
       { key: 'summary', content: <Text>{dep.summary}</Text> },

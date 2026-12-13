@@ -22,7 +22,7 @@ import ForgeReconciler, {
   Text,
   Textfield,
 } from '@forge/react';
-import { invoke, router } from '@forge/bridge';
+import { invoke, NavigationTarget, router } from '@forge/bridge';
 
 function verdictAppearance(verdict) {
   if (verdict === 'HOLD RELEASE') return 'removed';
@@ -101,9 +101,12 @@ const GlobalPageApp = () => {
         key: 'key',
         content: (
           <Button
-            appearance="link"
-            spacing="none"
-            onClick={() => router.open(`/browse/${item.issueKey}`)}
+            appearance="default"
+            spacing="compact"
+            iconAfter="shortcut"
+            onClick={() =>
+              router.open({ target: NavigationTarget.Issue, issueKey: item.issueKey })
+            }
           >
             {item.issueKey}
           </Button>
@@ -141,7 +144,21 @@ const GlobalPageApp = () => {
   const gateRows = recentGates.map((g) => ({
     key: `${g.issueKey}-${g.recordedAt}`,
     cells: [
-      { key: 'issue', content: <Strong>{g.issueKey}</Strong> },
+      {
+        key: 'issue',
+        content: (
+          <Button
+            appearance="default"
+            spacing="compact"
+            iconAfter="shortcut"
+            onClick={() =>
+              router.open({ target: NavigationTarget.Issue, issueKey: g.issueKey })
+            }
+          >
+            {g.issueKey}
+          </Button>
+        ),
+      },
       {
         key: 'decision',
         content: (
